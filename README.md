@@ -11,8 +11,8 @@ Proyecto de la asignatura Ingeniería de Software (Grado en Inteligencia Artific
 Requisitos: Python 3.10 o superior (con Tkinter) y Git.
 
 ```bash
-git clone https://github.com/SergioSande/practica4_enso.git
-cd practica4_enso
+git clone https://github.com/BraisVazquezPais/prediccion-demanda.git
+cd prediccion-demanda.git
 python -m venv .venv
 ```
 
