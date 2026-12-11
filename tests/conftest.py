@@ -6,7 +6,7 @@ import pytest
 def crear_serie(dias, paso="1h"):
     indice = pd.date_range("2025-01-01", periods=int(dias * pd.Timedelta("1D") / pd.Timedelta(paso)), freq=paso)
     horas = np.arange(len(indice)) * pd.Timedelta(paso) / pd.Timedelta("1h")
-    valores = 30000 + 5000 * np.sin(horas * 2 * np.pi / 24) + 2000 * (indice.dayofweek < 5)
+    valores = 30000 + 5000 * np.sin(horas * 2 * np.pi / 24) + 2000 * (indice.day_of_week < 5)
     return pd.Series(valores, index=indice, name="Real")
 
 
