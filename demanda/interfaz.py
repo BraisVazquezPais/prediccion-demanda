@@ -6,6 +6,8 @@ import pandas as pd
 
 from demanda import importacion, preprocesado, caracteristicas, separacion, modelos, evaluacion, persistencia
 from demanda.graficas import crear_grafica
+from demanda.pestana_demanda import PestanaDemanda
+from demanda.pestana_optimizador import PestanaOptimizador
 
 
 class Aplicacion(tk.Tk):
@@ -28,12 +30,18 @@ class Aplicacion(tk.Tk):
         self.pestanas = ttk.Notebook(self)
         self.pestanas.pack(fill=tk.BOTH, expand=True)
         self.pestana_datos = ttk.Frame(self.pestanas, padding=10)
+        self.pestana_demanda = ttk.Frame(self.pestanas, padding=10)
         self.pestana_modelo = ttk.Frame(self.pestanas, padding=10)
+        self.pestana_optimizador = ttk.Frame(self.pestanas, padding=10)
         self.pestanas.add(self.pestana_datos, text="1. Datos")
-        self.pestanas.add(self.pestana_modelo, text="2. Modelo")
+        self.pestanas.add(self.pestana_demanda, text="2. Demanda")
+        self.pestanas.add(self.pestana_modelo, text="3. Modelo")
+        self.pestanas.add(self.pestana_optimizador, text="4. Optimizador")
 
         self.crear_pestana_datos()
+        self.demanda = PestanaDemanda(self, self.pestana_demanda)
         self.crear_pestana_modelo()
+        self.optimizador = PestanaOptimizador(self, self.pestana_optimizador)
         self.actualizar_estado()
 
     def crear_pestana_datos(self):
@@ -127,6 +135,8 @@ class Aplicacion(tk.Tk):
         hay_modelo = self.paquete is not None
         for boton in [self.boton_guardar, self.boton_descripcion, self.boton_metodo, self.boton_metrica]:
             boton.config(state=self.estado(hay_modelo))
+        self.pestanas.tab(self.pestana_optimizador, state=self.estado(hay_modelo))
+        self.optimizador.actualizar()
 
     def abrir_csv(self):
         ruta = filedialog.askopenfilename(filetypes=[("Ficheros CSV", "*.csv"), ("Todos", "*.*")])
