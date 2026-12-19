@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+markers = [
+    "funcional: pruebas funcionales que siguen los pasos que hace el usuario",
+]
