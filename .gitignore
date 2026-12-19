@@ -9,3 +9,4 @@ datos/*.csv
 modelos_guardados/
 .coverage
 informes/
+.DS_Store
