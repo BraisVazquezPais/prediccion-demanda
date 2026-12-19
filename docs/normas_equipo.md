@@ -6,11 +6,12 @@ Una tarea o historia de usuario está terminada cuando:
 
 1. El código está en una rama propia y se ha integrado en `main` mediante una Pull Request.
 2. La Pull Request ha sido revisada y aprobada por otro miembro del equipo.
-3. `python -m pytest` pasa sin errores y la funcionalidad nueva tiene al menos una prueba.
-4. El código sigue la guía de estilo (PEP 8, nombres en español y descriptivos).
-5. La aplicación arranca con `python main.py` y la funcionalidad se ha probado a mano.
-6. Si cambia algo que ve el usuario, el README está actualizado.
-7. La tarea está en estado *Closed* en Taiga.
+3. `python -m pytest` pasa sin errores y la funcionalidad nueva tiene al menos una prueba (unitaria o funcional).
+4. Los tres checks de GitHub Actions (compilación, pruebas unitarias y pruebas funcionales) están en verde en la Pull Request (si cambia `src/` o `tests/`).
+5. El código sigue la guía de estilo (PEP 8, nombres en español y descriptivos).
+6. La aplicación arranca con `python main.py` y la funcionalidad se ha probado a mano.
+7. Si cambia algo que ve el usuario, el README está actualizado.
+8. La tarea está en estado *Closed* en Taiga.
 
 ## Ramas
 
