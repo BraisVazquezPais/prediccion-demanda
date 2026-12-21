@@ -80,7 +80,6 @@ def test_cp61_cargar_un_modelo_que_no_existe(monkeypatch, capsys, tmp_path):
     assert "no existe" in salida
 
 
-@pytest.mark.xfail(strict=True, reason="F6: con menos de 8 días la consola dice que el preprocesado ha ido bien con 0 filas")
 def test_cp62_dataset_demasiado_corto_para_crear_modelos(monkeypatch, capsys, csv_corto):
     respuestas = importar(csv_corto) + preprocesar_media() + ["0", "3", "0"]
     salida = usar_consola(monkeypatch, capsys, respuestas)

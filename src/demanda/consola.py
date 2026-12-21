@@ -75,10 +75,15 @@ class SesionConsola:
                 print("ERROR: " + str(error))
                 print("Modifica las opciones y vuelve a intentarlo")
                 continue
+            datos = caracteristicas.crear_caracteristicas(limpia)
+            if len(datos) == 0:
+                print("ERROR: No hay datos suficientes (hacen falta al menos 8 días)")
+                print("Modifica las opciones o usa un fichero con más datos")
+                continue
             self.limpia = limpia
             self.config_preprocesado = {"opcion": nombre, "parametro": parametro}
             self.paso = preprocesado.PASOS[paso]
-            self.datos = caracteristicas.crear_caracteristicas(limpia)
+            self.datos = datos
             print("Preprocesado completado con éxito: " + str(len(self.datos)) + " filas listas")
             return
 
