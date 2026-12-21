@@ -38,7 +38,6 @@ def test_cp03_importar_csv_separado_por_punto_y_coma(tmp_path):
     assert preprocesado.contar_vacios(serie) == 0
 
 
-@pytest.mark.xfail(reason="F1: las fechas dd/mm/aaaa se leen como mm/dd/aaaa", strict=True)
 def test_cp04_importar_fechas_dia_mes_anio(tmp_path):
     ruta = escribir_csv_demanda(tmp_path / "fechas.csv", 20, formato_fecha="%d/%m/%Y %H:%M")
     serie = importacion.importar_csv(ruta, "Hora", "Real")
@@ -48,7 +47,6 @@ def test_cp04_importar_fechas_dia_mes_anio(tmp_path):
     assert preprocesado.contar_vacios(serie) == 0
 
 
-@pytest.mark.xfail(reason="F2: no se aceptan decimales con coma", strict=True)
 def test_cp05_importar_decimales_con_coma(tmp_path):
     ruta = tmp_path / "decimales.csv"
     lineas = ["Hora;Real"]
