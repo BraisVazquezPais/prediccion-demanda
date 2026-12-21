@@ -2,8 +2,6 @@ import os
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
-import pandas as pd
-
 from demanda import importacion, preprocesado, caracteristicas, separacion, modelos, evaluacion, persistencia
 from demanda.graficas import crear_grafica
 from demanda.pestana_demanda import PestanaDemanda
@@ -310,6 +308,9 @@ class Aplicacion(tk.Tk):
         persistencia.mostrar_en_consola(paquete)
         self.etiqueta_modelo.config(text="Modelo actual: " + paquete["metodo"] + " (cargado de " + os.path.basename(ruta) + ")")
         if self.test is not None and self.paso == paquete["paso"]:
-            self.dibujar_prediccion(pd.Series(paquete["modelo"].predecir(self.test), index=self.test.index))
+            try:
+                self.dibujar_prediccion(evaluacion.predecir(paquete["modelo"], self.test))
+            except evaluacion.ErrorPrediccion as error:
+                messagebox.showwarning("No se puede predecir", str(error))
         messagebox.showinfo("Modelo cargado", "Modelo cargado correctamente.\n\n" + persistencia.describir(paquete))
         self.actualizar_estado()
