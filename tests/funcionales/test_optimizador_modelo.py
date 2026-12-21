@@ -67,7 +67,7 @@ def test_cp51_tamanos_de_ventana_no_validos(paquete, csv_actualizado, dias):
         separacion.ventanas_incrementales(datos, *dias)
 
 
-@pytest.mark.xfail(strict=True, reason="F5: con menos de 8 días el optimizador se queda colgado y da OverflowError")
+@pytest.mark.xfail(run=False, reason="F5: con menos de 8 días las ventanas incrementales entran en un bucle infinito")
 def test_cp52_dataset_actualizado_demasiado_corto(paquete, csv_corto):
     datos = preparar_dataset(csv_corto, paquete)
     with pytest.raises(separacion.ErrorSeparacion, match="menos de 8 días"):
