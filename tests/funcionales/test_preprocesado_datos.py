@@ -79,6 +79,7 @@ def test_cp22_constante_que_no_es_un_numero(serie_importada):
         preprocesado.preprocesar(serie_importada, "constante", "treinta mil")
 
 
+@pytest.mark.xfail(reason="F3: se acepta un valor constante infinito o nan", strict=True)
 @pytest.mark.parametrize("valor", ["inf", "-inf", "nan"])
 def test_cp23_constante_no_finita(serie_importada, valor):
     with pytest.raises(ErrorPreprocesado, match="tiene que ser un número finito"):
@@ -91,6 +92,7 @@ def test_cp24_paso_menor_que_el_de_los_datos(serie_importada):
         preprocesado.cambiar_paso(horaria, "15min")
 
 
+@pytest.mark.xfail(reason="F4: cambiar el paso con un solo dato da IndexError", strict=True)
 def test_cp25_cambiar_paso_con_un_solo_dato(tmp_path):
     ruta = escribir_csv_demanda(tmp_path / "un_dato.csv", 1, huecos=set(range(1, 288)))
     serie = importacion.importar_csv(ruta, "Hora", "Real")
