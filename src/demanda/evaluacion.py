@@ -1,18 +1,51 @@
 import numpy as np
 import pandas as pd
+from sklearn.exceptions import NotFittedError
+
+COLUMNAS = ["hora", "dia_semana", "hora_semana", "mes", "retardo_1d", "retardo_7d"]
+
+
+class ErrorPrediccion(ValueError):
+    pass
+
+
+def comprobar(real, prediccion):
+    real = np.asarray(real, dtype=float)
+    prediccion = np.asarray(prediccion, dtype=float)
+    if len(real) != len(prediccion):
+        raise ErrorPrediccion("La predicción y los valores reales no tienen el mismo número de datos (" + str(len(prediccion)) + " y " + str(len(real)) + ")")
+    if not np.isfinite(prediccion).all():
+        raise ErrorPrediccion("La predicción tiene valores no válidos (vacíos o infinitos)")
+    return real, prediccion
+
+
+def predecir(modelo, datos):
+    if len(datos) == 0:
+        raise ErrorPrediccion("No se puede predecir: el conjunto de datos está vacío")
+    faltan = [c for c in COLUMNAS if c not in datos.columns]
+    if len(faltan) > 0:
+        raise ErrorPrediccion("Faltan columnas para predecir: " + ", ".join(faltan))
+    if datos[COLUMNAS].isna().any().any():
+        raise ErrorPrediccion("Los datos para predecir tienen valores inexistentes")
+    try:
+        prediccion = modelo.predecir(datos)
+    except NotFittedError:
+        raise ErrorPrediccion("El modelo no está entrenado: primero hay que crearlo o cargarlo")
+    return pd.Series(prediccion, index=datos.index)
 
 
 def mae(real, prediccion):
-    return float(np.mean(np.abs(np.asarray(real, dtype=float) - np.asarray(prediccion, dtype=float))))
+    real, prediccion = comprobar(real, prediccion)
+    return float(np.mean(np.abs(real - prediccion)))
 
 
 def rmse(real, prediccion):
-    return float(np.sqrt(np.mean((np.asarray(real, dtype=float) - np.asarray(prediccion, dtype=float)) ** 2)))
+    real, prediccion = comprobar(real, prediccion)
+    return float(np.sqrt(np.mean((real - prediccion) ** 2)))
 
 
 def mape(real, prediccion):
-    real = np.asarray(real, dtype=float)
-    prediccion = np.asarray(prediccion, dtype=float)
+    real, prediccion = comprobar(real, prediccion)
     validos = real != 0
     if not validos.any():
         raise ValueError("No se puede calcular el MAPE si todos los valores reales son cero")
@@ -31,8 +64,8 @@ def entrenar_y_evaluar(modelo, entrenamiento, test):
     if len(entrenamiento) == 0 or len(test) == 0:
         raise ValueError("Los conjuntos de entrenamiento y test no pueden estar vacíos")
     modelo.entrenar(entrenamiento)
-    prediccion_entrenamiento = modelo.predecir(entrenamiento)
-    prediccion_test = pd.Series(modelo.predecir(test), index=test.index)
+    prediccion_entrenamiento = predecir(modelo, entrenamiento)
+    prediccion_test = predecir(modelo, test)
     return {
         "entrenamiento": metricas(entrenamiento["valor"], prediccion_entrenamiento),
         "test": metricas(test["valor"], prediccion_test),

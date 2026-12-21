@@ -48,7 +48,7 @@ def test_cp29_prediccion_con_un_modelo_creado(conjuntos):
     entrenamiento, test = conjuntos
     modelo = modelos.crear_modelo("Regresión lineal (Ridge)")
     modelo.entrenar(entrenamiento)
-    prediccion = modelo.predecir(test)
+    prediccion = evaluacion.predecir(modelo, test)
     assert len(prediccion) == len(test)
     assert evaluacion.mape(test["valor"], prediccion) < 5
 
@@ -60,7 +60,7 @@ def test_cp30_prediccion_con_un_modelo_cargado_da_lo_mismo(conjuntos, tmp_path):
     paquete = persistencia.empaquetar(modelo, {"test": resultado["test"]}, "Real", "1h", {"opcion": "media", "parametro": "12"}, "Hora")
     persistencia.guardar(paquete, tmp_path / "modelo.joblib")
     cargado = persistencia.cargar(tmp_path / "modelo.joblib")
-    prediccion = cargado["modelo"].predecir(test)
+    prediccion = evaluacion.predecir(cargado["modelo"], test)
     assert np.allclose(prediccion, resultado["prediccion"])
 
 
@@ -74,14 +74,12 @@ def test_cp32_hiperparametro_que_no_existe():
         modelos.crear_modelo("Gradient boosting", neuronas=10)
 
 
-@pytest.mark.xfail(strict=True, reason="F7: no se comprueban los datos antes de predecir ni al calcular las métricas")
 def test_cp33_predecir_con_un_modelo_sin_entrenar(conjuntos):
     _, test = conjuntos
     with pytest.raises(evaluacion.ErrorPrediccion, match="no está entrenado"):
         evaluacion.predecir(modelos.crear_modelo("Regresión lineal (Ridge)"), test)
 
 
-@pytest.mark.xfail(strict=True, reason="F7: no se comprueban los datos antes de predecir ni al calcular las métricas")
 def test_cp34_predecir_con_datos_que_tienen_huecos(conjuntos):
     entrenamiento, test = conjuntos
     modelo = modelos.crear_modelo("Regresión lineal (Ridge)")
@@ -92,7 +90,6 @@ def test_cp34_predecir_con_datos_que_tienen_huecos(conjuntos):
         evaluacion.predecir(modelo, con_huecos)
 
 
-@pytest.mark.xfail(strict=True, reason="F7: no se comprueban los datos antes de predecir ni al calcular las métricas")
 def test_cp35_predecir_con_datos_a_los_que_les_faltan_columnas(conjuntos):
     entrenamiento, test = conjuntos
     modelo = modelos.crear_modelo("Gradient boosting")
@@ -101,7 +98,6 @@ def test_cp35_predecir_con_datos_a_los_que_les_faltan_columnas(conjuntos):
         evaluacion.predecir(modelo, test.drop(columns=["retardo_7d"]))
 
 
-@pytest.mark.xfail(strict=True, reason="F7: no se comprueban los datos antes de predecir ni al calcular las métricas")
 def test_cp36_predecir_sin_datos(conjuntos):
     entrenamiento, test = conjuntos
     modelo = modelos.crear_modelo("Gradient boosting")
@@ -110,13 +106,11 @@ def test_cp36_predecir_sin_datos(conjuntos):
         evaluacion.predecir(modelo, test.iloc[0:0])
 
 
-@pytest.mark.xfail(strict=True, reason="F7: no se comprueban los datos antes de predecir ni al calcular las métricas")
 def test_cp37_metricas_con_longitudes_distintas():
     with pytest.raises(evaluacion.ErrorPrediccion, match="mismo número"):
         evaluacion.metricas([100, 200, 300], [100, 200])
 
 
-@pytest.mark.xfail(strict=True, reason="F7: no se comprueban los datos antes de predecir ni al calcular las métricas")
 def test_cp38_metricas_con_una_prediccion_no_valida():
     with pytest.raises(evaluacion.ErrorPrediccion, match="no válidos"):
         evaluacion.metricas([100, 200, 300], [100, np.nan, 300])
