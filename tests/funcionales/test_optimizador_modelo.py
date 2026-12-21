@@ -67,14 +67,12 @@ def test_cp51_tamanos_de_ventana_no_validos(paquete, csv_actualizado, dias):
         separacion.ventanas_incrementales(datos, *dias)
 
 
-@pytest.mark.xfail(run=False, reason="F5: con menos de 8 días las ventanas incrementales entran en un bucle infinito")
 def test_cp52_dataset_actualizado_demasiado_corto(paquete, csv_corto):
     datos = preparar_dataset(csv_corto, paquete)
     with pytest.raises(separacion.ErrorSeparacion, match="menos de 8 días"):
         separacion.ventanas_incrementales(datos, 1, 1, 1, 1)
 
 
-@pytest.mark.xfail(strict=True, reason="F5: con menos de 8 días el mensaje dice que el dataset abarca nan días")
 def test_cp53_separar_un_dataset_demasiado_corto(paquete, csv_corto):
     datos = preparar_dataset(csv_corto, paquete)
     with pytest.raises(separacion.ErrorSeparacion, match="menos de 8 días"):

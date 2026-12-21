@@ -11,12 +11,18 @@ def comprobar_dias(*dias):
             raise ErrorSeparacion("Los tamaños de las ventanas tienen que ser números enteros de días mayores que cero")
 
 
+def comprobar_datos(datos):
+    if len(datos) == 0:
+        raise ErrorSeparacion("No hay datos: el dataset tiene menos de 8 días y no se pueden calcular los retardos")
+
+
 def dias_disponibles(datos):
     return (datos.index.max() - datos.index.min()).days
 
 
 def separar_entrenamiento_test(datos, dias_test):
     comprobar_dias(dias_test)
+    comprobar_datos(datos)
     corte = datos.index.max() - pd.Timedelta(days=dias_test)
     entrenamiento = datos[datos.index <= corte]
     test = datos[datos.index > corte]
@@ -27,6 +33,7 @@ def separar_entrenamiento_test(datos, dias_test):
 
 def ventanas_incrementales(datos, dias_inicial, dias_incremento, dias_validacion, dias_test):
     comprobar_dias(dias_inicial, dias_incremento, dias_validacion, dias_test)
+    comprobar_datos(datos)
     inicio = datos.index.min()
     paso = datos.index.to_series().diff().dropna().min()
     limite = datos.index.max() + paso
