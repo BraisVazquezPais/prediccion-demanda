@@ -1,3 +1,5 @@
+import math
+
 import pandas as pd
 
 
@@ -42,6 +44,8 @@ def preprocesar(serie, opcion, parametro=None):
             valor = float(parametro)
         except (TypeError, ValueError):
             raise ErrorPreprocesado("El valor constante tiene que ser un número")
+        if not math.isfinite(valor):
+            raise ErrorPreprocesado("El valor constante tiene que ser un número finito")
         resultado = rellenar_constante(serie, valor)
     else:
         try:
@@ -66,6 +70,8 @@ def preprocesar(serie, opcion, parametro=None):
 def cambiar_paso(serie, paso):
     if paso not in PASOS.values():
         raise ErrorPreprocesado("Paso temporal no válido: " + str(paso))
+    if len(serie.dropna()) < 2:
+        raise ErrorPreprocesado("Hacen falta al menos dos datos para cambiar el paso temporal")
     actual = serie.index.to_series().diff().dropna().mode().iloc[0]
     if pd.Timedelta(paso) < actual:
         raise ErrorPreprocesado("El paso elegido es menor que el de los datos (" + str(actual) + ")")

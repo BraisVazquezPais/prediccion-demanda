@@ -66,10 +66,15 @@ def importar_csv(ruta, columna_tiempo, columna_valor):
 
     if pd.api.types.is_numeric_dtype(df[columna_tiempo]):
         raise ErrorImportacion("La columna " + columna_tiempo + " no contiene fechas válidas")
-    fechas = pd.to_datetime(df[columna_tiempo], errors="coerce")
+    textos_fecha = df[columna_tiempo].astype(str)
+    dia_primero = bool(textos_fecha.str.contains("/", regex=False).any())
+    fechas = pd.to_datetime(df[columna_tiempo], errors="coerce", dayfirst=dia_primero)
     if fechas.isna().all():
         raise ErrorImportacion("La columna " + columna_tiempo + " no contiene fechas válidas")
-    valores = pd.to_numeric(df[columna_valor], errors="coerce").astype("float32")
+    columna = df[columna_valor]
+    if not pd.api.types.is_numeric_dtype(columna):
+        columna = columna.astype(str).str.replace(",", ".", regex=False)
+    valores = pd.to_numeric(columna, errors="coerce").astype("float32")
     if valores.isna().all():
         raise ErrorImportacion("La columna " + columna_valor + " no contiene números")
 
