@@ -22,12 +22,12 @@ def eliminar_vacios(serie):
 
 def rellenar_media(serie, ventana):
     medias = serie.rolling(ventana, center=True, min_periods=1).mean()
-    return serie.fillna(medias)
+    return serie.fillna(medias.astype(serie.dtype))
 
 
 def rellenar_mediana(serie, ventana):
     medianas = serie.rolling(ventana, center=True, min_periods=1).median()
-    return serie.fillna(medianas)
+    return serie.fillna(medianas.astype(serie.dtype))
 
 
 def rellenar_constante(serie, valor):
