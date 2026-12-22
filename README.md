@@ -1,5 +1,7 @@
 # Previsión de demanda eléctrica
 
+![CI - Pruebas con pytest](https://github.com/BraisVazquezPais/prediccion-demanda/actions/workflows/ci.yml/badge.svg)
+
 Aplicación de escritorio en Python para importar datos de demanda eléctrica, preprocesarlos y crear, evaluar, visualizar, guardar y optimizar modelos predictivos de series temporales.
 
 Proyecto de la asignatura Ingeniería de Software (Grado en Inteligencia Artificial, USC), desarrollado con Scrum. Grupo C: Jesús Cacheda Fernández (Scrum Master), Brais Vázquez País, Martín Pintos Gutiérrez y Sergio Sande Cendán.
@@ -46,8 +48,31 @@ La aplicación acepta cualquier CSV con encabezado, una columna de fechas y una 
 ### Pruebas
 
 ```bash
-python -m pytest
+python -m pytest                      # todas las pruebas
+python -m pytest -m "not funcional"   # solo las unitarias
+python -m pytest -m funcional -v      # solo las funcionales
+python -m pytest --cov=src --cov-report=term-missing --html=informes/informe.html --self-contained-html
 ```
+
+- `tests/unitarias/`: pruebas de cada función por separado.
+- `tests/funcionales/`: pruebas que siguen los pasos del usuario de principio a fin, con casos positivos y negativos. Generan sus propios CSV de prueba, así que no necesitan los datos del campus.
+
+El plan de pruebas completo (casos automatizados y pruebas manuales de la interfaz) está en [`docs/plan_pruebas.md`](docs/plan_pruebas.md).
+
+### Integración continua
+
+Cada *push* o *pull request* a `main` que cambie `src/`, `tests/`, `requirements.txt`, `pyproject.toml` o el workflow lanza `.github/workflows/ci.yml` en GitHub Actions. También se puede lanzar a mano desde la pestaña **Actions → CI - Pruebas con pytest → Run workflow**.
+
+```mermaid
+flowchart LR
+    A[push o pull request a main<br>cambios en src/ o tests/] --> B[Instalación y compilación<br>pip install + compileall + imports]
+    B --> C[Pruebas unitarias<br>pytest -m not funcional]
+    B --> D[Pruebas funcionales<br>pytest -m funcional]
+    C --> E[Informe HTML, XML y cobertura<br>como artefacto]
+    D --> F[Informe HTML, XML y cobertura<br>como artefacto]
+```
+
+Los informes se descargan desde la ejecución del workflow, en **Artifacts**.
 
 ## 2. Manual de usuario
 
@@ -156,8 +181,12 @@ Patrones de diseño:
 ```
 main.py                 punto de entrada (interfaz o --consola)
 prueba_gui.py           prueba mínima de Tkinter
-demanda/                código de la aplicación
-tests/                  pruebas automatizadas (pytest)
+src/demanda/            código de la aplicación
+tests/unitarias/        pruebas unitarias (pytest)
+tests/funcionales/      pruebas funcionales (pytest, marcador "funcional")
+pyproject.toml          configuración de pytest
+.github/workflows/      integración continua con GitHub Actions
+docs/plan_pruebas.md    plan de pruebas
 docs/normas_equipo.md   Definition of Done, ramas y commits
 docs/investigacion/     investigación de librerías y métodos
 docs/capturas/          capturas del manual de usuario
